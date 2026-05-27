@@ -78,9 +78,28 @@ Unified LLM API with automatic model discovery, provider configuration, token an
 
 ## Installation
 
+Provider SDKs are optional peer dependencies — install only the ones you need:
+
 ```bash
 npm install @earendil-works/pi-ai
+
+# OpenAI, Azure OpenAI, Codex, and all OpenAI-compatible providers (DeepSeek, xAI, Groq, etc.)
+npm install openai
+
+# Anthropic (and Anthropic-compatible providers: Fireworks, Kimi, Xiaomi MiMo)
+npm install @anthropic-ai/sdk
+
+# Google Gemini and Vertex AI
+npm install @google/genai
+
+# Mistral
+npm install @mistralai/mistralai
+
+# Amazon Bedrock
+npm install @aws-sdk/client-bedrock-runtime @smithy/node-http-handler
 ```
+
+If you try to use a provider whose SDK is not installed, the call will fail with a clear error message (`stopReason: "error"`) rather than a crash.
 
 TypeBox exports are re-exported from `@earendil-works/pi-ai`: `Type`, `Static`, and `TSchema`.
 
@@ -1319,6 +1338,7 @@ Create a new provider file (for example `amazon-bedrock.ts`) that exports:
 - Add any root-level `export type` re-exports in `src/index.ts` that should remain available from `@earendil-works/pi-ai`
 - Add credential detection in `env-api-keys.ts` for the new provider
 - Ensure `streamSimple` handles auth lookup via `getEnvApiKey()` or provider-specific auth
+- If the provider requires an npm SDK, add it to `peerDependencies` and `peerDependenciesMeta` (as `optional: true`) in `packages/ai/package.json`, and as a pinned entry in `dependencies` in `packages/coding-agent/package.json`
 
 #### 4. Model Generation (`scripts/generate-models.ts`, `scripts/generate-image-models.ts`)
 
